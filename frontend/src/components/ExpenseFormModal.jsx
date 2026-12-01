@@ -15,7 +15,7 @@ export default function ExpenseFormModal({ open, initialValues, categories, onCl
         description: initialValues?.description || '',
         amount: initialValues?.amount ?? '',
         dueDate: initialValues?.dueDate ? initialValues.dueDate.slice(0, 10) : '',
-        categoryId: initialValues?.categoryId || categories[0]?.id || '',
+        categoryId: initialValues?.categoryId || '',
         paymentStatus: initialValues?.paymentStatus || 'PENDING',
       });
     }
@@ -62,7 +62,8 @@ export default function ExpenseFormModal({ open, initialValues, categories, onCl
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Categoria</label>
-              <select name="categoryId" value={form.categoryId} onChange={handleChange} className="w-full rounded-xl border border-slate-200 px-3 py-2" required>
+              <select name="categoryId" value={form.categoryId} onChange={handleChange} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                <option value="">Sem categoria</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>{category.name}</option>
                 ))}

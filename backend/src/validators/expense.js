@@ -12,7 +12,7 @@ export const expenseSchema = z.object({
   description: z.string().trim().min(2, 'Descrição é obrigatória.'),
   amount: z.coerce.number({ invalid_type_error: 'Valor deve ser numérico.' }).positive('O valor deve ser maior que zero.'),
   dueDate: isoDateSchema,
-  categoryId: z.string().min(1, 'Categoria é obrigatória.'),
+  categoryId: z.union([z.string().min(1), z.literal(''), z.null()]).optional(),
   paymentStatus: z.enum(['PENDING', 'PAID']).optional().default('PENDING'),
 });
 
@@ -20,7 +20,7 @@ export const expenseUpdateSchema = z.object({
   description: z.string().trim().min(2, 'Descrição é obrigatória.').optional(),
   amount: z.coerce.number({ invalid_type_error: 'Valor deve ser numérico.' }).positive('O valor deve ser maior que zero.').optional(),
   dueDate: isoDateSchema.optional(),
-  categoryId: z.string().min(1, 'Categoria é obrigatória.').optional(),
+  categoryId: z.union([z.string().min(1), z.literal(''), z.null()]).optional(),
   paymentStatus: z.enum(['PENDING', 'PAID']).optional(),
 });
 

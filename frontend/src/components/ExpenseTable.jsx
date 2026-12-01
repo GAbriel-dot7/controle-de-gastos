@@ -18,7 +18,7 @@ export default function ExpenseTable({ expenses, onEdit, onDelete, onTogglePaid,
           {expenses.map((expense) => (
             <tr key={expense.id} className="hover:bg-slate-50">
               <td className="px-4 py-3 text-slate-800">{expense.description}</td>
-              <td className="px-4 py-3 text-slate-600">{expense.category?.name}</td>
+              <td className="px-4 py-3 text-slate-600">{expense.category?.name || 'Sem categoria'}</td>
               <td className="px-4 py-3 text-slate-600">{new Date(expense.dueDate).toLocaleDateString('pt-BR')}</td>
               <td className="px-4 py-3 font-medium text-slate-800">{currency.format(expense.amount)}</td>
               <td className="px-4 py-3">

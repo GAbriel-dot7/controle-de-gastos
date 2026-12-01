@@ -57,11 +57,11 @@ export async function createExpense(userId, payload) {
     throw new AppError(400, 'Data da despesa inválida.');
   }
 
-  const category = await prisma.category.findFirst({
-    where: { id: categoryId, userId },
-  });
+  const category = categoryId
+    ? await prisma.category.findFirst({ where: { id: categoryId, userId } })
+    : null;
 
-  if (!category) {
+  if (categoryId && !category) {
     throw new AppError(404, 'Categoria não encontrada para este usuário.');
   }
 
@@ -76,7 +76,7 @@ export async function createExpense(userId, payload) {
       month,
       year,
       paymentStatus,
-      categoryId,
+      categoryId: categoryId || null,
       userId,
     },
     include: { category: true },
@@ -92,14 +92,16 @@ export async function updateExpense(userId, expenseId, payload) {
   }
 
   const nextDueDate = payload.dueDate || existing.dueDate.toISOString();
-  const nextCategoryId = payload.categoryId || existing.categoryId;
+  const nextCategoryId = payload.categoryId === undefined
+    ? existing.categoryId
+    : (payload.categoryId || null);
   const nextAmount = payload.amount ?? Number(existing.amount);
 
-  const category = await prisma.category.findFirst({
-    where: { id: nextCategoryId, userId },
-  });
+  const category = nextCategoryId
+    ? await prisma.category.findFirst({ where: { id: nextCategoryId, userId } })
+    : null;
 
-  if (!category) {
+  if (nextCategoryId && !category) {
     throw new AppError(404, 'Categoria não encontrada para este usuário.');
   }
 
@@ -119,7 +121,7 @@ export async function updateExpense(userId, expenseId, payload) {
       dueDate: date,
       month,
       year,
-      categoryId: nextCategoryId,
+      categoryId: nextCategoryId || null,
       paymentStatus: payload.paymentStatus ?? existing.paymentStatus,
     },
     include: { category: true },
@@ -165,7 +167,7 @@ export async function getExpenseSummary(userId, month, year) {
   let totalPending = 0;
 
   for (const expense of expenses) {
-    const label = expense.category.name;
+    const label = expense.category?.name || 'Sem categoria';
     const value = Number(expense.amount);
     totalsByCategory.set(label, (totalsByCategory.get(label) || 0) + value);
     if (expense.paymentStatus === 'PAID') totalPaid += value;
